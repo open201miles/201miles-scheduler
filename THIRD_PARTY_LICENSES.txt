@@ -1,5 +1,5 @@
 # =============================================================================
-# Third-Party Licenses - ellmos-scheduler (ellmos-ai/ellmos-scheduler)
+# Third-Party Licenses - ellmos-scheduler (open201miles/201miles-scheduler)
 # =============================================================================
 # ellmos-scheduler is licensed under the MIT License.
 # Canonical Notice: NOTICE

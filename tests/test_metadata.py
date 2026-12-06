@@ -404,9 +404,9 @@ def test_pep621_extended_project_urls():
 
     pyproject = tomllib.loads(pyproject_path.read_text(encoding="utf-8"))
     urls = pyproject.get("project", {}).get("urls", {})
-    assert urls.get("Third-Party Licenses") == "https://github.com/ellmos-ai/ellmos-scheduler/blob/main/THIRD_PARTY_LICENSES.md"
-    assert urls.get("Marketing Log") == "https://github.com/ellmos-ai/ellmos-scheduler/blob/main/MARKETING-LOG.txt"
-    assert urls.get("LLM Ready") == "https://github.com/ellmos-ai/ellmos-scheduler/blob/main/llms.txt"
+    assert urls.get("Third-Party Licenses") == "https://github.com/open201miles/201miles-scheduler/blob/main/THIRD_PARTY_LICENSES.md"
+    assert urls.get("Marketing Log") == "https://github.com/open201miles/201miles-scheduler/blob/main/MARKETING-LOG.txt"
+    assert urls.get("LLM Ready") == "https://github.com/open201miles/201miles-scheduler/blob/main/llms.txt"
 
 
 def test_canonical_invariant_identifiers():

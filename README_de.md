@@ -2,13 +2,13 @@
 
 <img src="assets/banner.png" width="100%" alt="ellmos Scheduler banner">
 
-[![Version](https://img.shields.io/badge/version-0.3.7-blue.svg)](https://github.com/ellmos-ai/ellmos-scheduler)
-[![CI](https://github.com/ellmos-ai/ellmos-scheduler/actions/workflows/test.yml/badge.svg)](https://github.com/ellmos-ai/ellmos-scheduler/actions)
+[![Version](https://img.shields.io/badge/version-0.3.7-blue.svg)](https://github.com/open201miles/201miles-scheduler)
+[![CI](https://github.com/open201miles/201miles-scheduler/actions/workflows/test.yml/badge.svg)](https://github.com/open201miles/201miles-scheduler/actions)
 [![Python Version](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://python.org)
-[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey.svg)](https://github.com/ellmos-ai/ellmos-scheduler)
+[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey.svg)](https://github.com/open201miles/201miles-scheduler)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Attribution: NOTICE](https://img.shields.io/badge/Attribution-NOTICE-blue.svg)](NOTICE)
-[![Test results](https://img.shields.io/badge/tests-CI%20results-blue.svg)](https://github.com/ellmos-ai/ellmos-scheduler/actions/workflows/test.yml)
+[![Test results](https://img.shields.io/badge/tests-CI%20results-blue.svg)](https://github.com/open201miles/201miles-scheduler/actions/workflows/test.yml)
 [![Code Style: Ruff](https://img.shields.io/badge/code%20style-ruff-000000.svg)](https://github.com/astral-sh/ruff)
 [![Security: Local--First](https://img.shields.io/badge/security-Local--First-green.svg)](SECURITY.md)
 [![Privacy: Local--State](https://img.shields.io/badge/privacy-Local--State-blue.svg)](SECURITY.md)
@@ -526,19 +526,19 @@ Teil der [ellmos-ai](https://github.com/ellmos-ai) Multi-Agenten-Infrastruktur u
 | Werkzeug | Organisation | Beschreibung |
 |---|---|---|
 | [ellmos-core](https://github.com/ellmos-ai/ellmos-core) | ellmos-ai | Modulare KI-Laufzeit, Aufgabenverteilung & Agenten-Zustandssubstrat |
-| [ellmos-scheduler](https://github.com/ellmos-ai/ellmos-scheduler) | ellmos-ai | Lokaler Zeitplaner für Cron-, Intervall- & wiederkehrende Aufgaben |
-| [clutch](https://github.com/ellmos-ai/clutch) | ellmos-ai | Adaptiver Multi-Modell LLM-Router & Agenten-Ausführungssteuerung |
-| [coma](https://github.com/ellmos-ai/coma) | ellmos-ai | Multi-Agenten-Orchestrator & Ausführungskoordinator |
-| [gardener](https://github.com/ellmos-ai/gardener) | ellmos-ai | Local-First Sitzungs- & Kontextgedächtnis für autonome Agenten |
-| [prompt-evidence-collector](https://github.com/ellmos-ai/prompt-evidence-collector) | ellmos-ai | Revisionssichere Erfassung & kryptographische Beweissicherung von LLM-Läufen |
-| [lock-master](https://github.com/ellmos-ai/lock-master) | ellmos-ai | Multi-Agenten Dateisperren & Concurrency-Protokoll |
-| [ticket-master](https://github.com/ellmos-ai/ticket-master) | ellmos-ai | Autonome Ticket-Triage & aufgabenbezogene Agenten-Übergaben |
-| [ellmos-controlcenter-mcp](https://github.com/ellmos-ai/ellmos-controlcenter-mcp) | ellmos-ai | MCP-Laufzeitüberwachung, Skill-Routing & Tool-Bundle-Discovery |
-| [ellmos-filecommander-mcp](https://github.com/ellmos-ai/ellmos-filecommander-mcp) | ellmos-ai | MCP-Server für sichere Dateiverwaltung & Archivoperationen |
-| [ellmos-codecommander-mcp](https://github.com/ellmos-ai/ellmos-codecommander-mcp) | ellmos-ai | MCP-Server für Code-Analyse, AST-Transformationen & Formatierung |
-| [ellmos-clatcher-mcp](https://github.com/ellmos-ai/ellmos-clatcher-mcp) | ellmos-ai | MCP-Zwischenablage & Scratchpad-Manager mit Dry-Run-Schutz |
-| [n8n-manager-mcp](https://github.com/ellmos-ai/n8n-manager-mcp) | ellmos-ai | MCP-Server für n8n-Workflow-Management & Node-Introspektion |
-| [skills](https://github.com/ellmos-ai/skills) | ellmos-ai | Multi-Agenten Fähigkeitsbibliothek & Werkzeug-Katalog |
+| [ellmos-scheduler](https://github.com/open201miles/201miles-scheduler) | ellmos-ai | Lokaler Zeitplaner für Cron-, Intervall- & wiederkehrende Aufgaben |
+| [clutch](https://github.com/open201miles/clutch) | ellmos-ai | Adaptiver Multi-Modell LLM-Router & Agenten-Ausführungssteuerung |
+| [coma](https://github.com/open201miles/coma) | ellmos-ai | Multi-Agenten-Orchestrator & Ausführungskoordinator |
+| [gardener](https://github.com/open201miles/gardener) | ellmos-ai | Local-First Sitzungs- & Kontextgedächtnis für autonome Agenten |
+| [prompt-evidence-collector](https://github.com/open201miles/prompt-evidence-collector) | ellmos-ai | Revisionssichere Erfassung & kryptographische Beweissicherung von LLM-Läufen |
+| [lock-master](https://github.com/open201miles/lock-master) | ellmos-ai | Multi-Agenten Dateisperren & Concurrency-Protokoll |
+| [ticket-master](https://github.com/open201miles/ticket-master) | ellmos-ai | Autonome Ticket-Triage & aufgabenbezogene Agenten-Übergaben |
+| [ellmos-controlcenter-mcp](https://github.com/open201miles/controlcenter-mcp) | ellmos-ai | MCP-Laufzeitüberwachung, Skill-Routing & Tool-Bundle-Discovery |
+| [ellmos-filecommander-mcp](https://github.com/open201miles/filecommander-mcp) | ellmos-ai | MCP-Server für sichere Dateiverwaltung & Archivoperationen |
+| [ellmos-codecommander-mcp](https://github.com/open201miles/codecommander-mcp) | ellmos-ai | MCP-Server für Code-Analyse, AST-Transformationen & Formatierung |
+| [ellmos-clatcher-mcp](https://github.com/open201miles/clatcher-mcp) | ellmos-ai | MCP-Zwischenablage & Scratchpad-Manager mit Dry-Run-Schutz |
+| [n8n-manager-mcp](https://github.com/open201miles/n8n-manager-mcp) | ellmos-ai | MCP-Server für n8n-Workflow-Management & Node-Introspektion |
+| [skills](https://github.com/open201miles/skills) | ellmos-ai | Multi-Agenten Fähigkeitsbibliothek & Werkzeug-Katalog |
 | [usb-podcast-studio](https://github.com/entertain-and-more/usb-podcast-studio) | entertain-and-more | Desktop-Audio-Workstation, Soundboard & Recording-Suite (Klangpult) |
 | [companion-for-agy](https://github.com/ellmos-ai/companion-for-agy) | ellmos-ai | Terminal-Begleiter & PTY-Wrapper für Google Antigravity |
 | [safe-start-for-codex](https://github.com/dev-bricks/safe-start-for-codex) | dev-bricks | Sicherer Starter & Rechte-Isolator für Codex CLI-Sitzungen |

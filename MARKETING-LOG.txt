@@ -2,7 +2,7 @@
 Latest Run: 2026-10-02 (Version: 0.3.6 Pfad B)
 Initial Baseline: 2026-09-11 (Version: 0.3.3)
 Operator: Antigravity / Gemini (via GITHUBBOT Pfad A / Pfad B)
-Target Repo: ellmos-ai/ellmos-scheduler
+Target Repo: open201miles/201miles-scheduler
 Canonical Checkout: <local-checkout>/ellmos-scheduler
 
 ================================================================================
@@ -269,7 +269,7 @@ Long-Tail / Architecture Intent:
       job-scheduler, lease-discipline, local-first, offline-first, open-bricks, python,
       run-receipts, scheduled-tasks, scheduler, sqlite, task-execution, task-runner,
       workflow-automation, zero-egress.
-    - Set canonical repository homepage URL to https://github.com/ellmos-ai/ellmos-scheduler#readme.
+    - Set canonical repository homepage URL to https://github.com/open201miles/201miles-scheduler#readme.
 
 [x] PEP 621 Metadata Alignment (pyproject.toml):
     - Added saturated 20-element keywords array in pyproject.toml matching GitHub topics.
