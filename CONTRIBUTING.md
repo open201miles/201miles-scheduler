@@ -1,6 +1,6 @@
 # Contributing to ellmos-scheduler
 
-Thank you for your interest in contributing to **ellmos-scheduler** (`ellmos-ai/ellmos-scheduler`), a standalone, modular scheduler and execution run recorder built for modular ellmos stacks, autonomous multi-agent environments, and external adapters (BACH, COMA, MarbleRun, swarm-ai).
+Thank you for your interest in contributing to **ellmos-scheduler** (`open201miles/201miles-scheduler`), a standalone, modular scheduler and execution run recorder built for modular ellmos stacks, autonomous multi-agent environments, and external adapters (BACH, COMA, MarbleRun, swarm-ai).
 
 [English](#english) | [Deutsch](#deutsch)
 
@@ -28,7 +28,7 @@ Contributions must preserve these ten mechanisms and document their execution an
 
 1. **Clone the repository** (Plan D canonical clone):
    ```bash
-   git clone https://github.com/ellmos-ai/ellmos-scheduler.git
+   git clone https://github.com/open201miles/201miles-scheduler.git
    cd ellmos-scheduler
    ```
 
@@ -102,7 +102,7 @@ Beiträge müssen diese zehn Mechanismen erhalten und ihre Ausführungs- und Ver
 
 1. **Repository klonen**:
    ```bash
-   git clone https://github.com/ellmos-ai/ellmos-scheduler.git
+   git clone https://github.com/open201miles/201miles-scheduler.git
    cd ellmos-scheduler
    ```
 

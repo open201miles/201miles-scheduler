@@ -70,7 +70,7 @@ ACLs are unaffected.
 If you discover a security vulnerability or boundary violation in `ellmos-scheduler`:
 
 1. **Do not open a public issue.**
-2. Report the vulnerability privately via [GitHub Security Advisories](https://github.com/ellmos-ai/ellmos-scheduler/security/advisories) or by contacting the maintainers directly at [security@ellmos.ai](mailto:security@ellmos.ai) (fallbacks: [security@open-bricks.org](mailto:security@open-bricks.org), [support@lukasgeiger.com](mailto:support@lukasgeiger.com), [lukas@open-bricks.org](mailto:lukas@open-bricks.org)).
+2. Report the vulnerability privately via [GitHub Security Advisories](https://github.com/open201miles/201miles-scheduler/security/advisories) or by contacting the maintainers directly at [security@ellmos.ai](mailto:security@ellmos.ai) (fallbacks: [security@open-bricks.org](mailto:security@open-bricks.org), [support@lukasgeiger.com](mailto:support@lukasgeiger.com), [lukas@open-bricks.org](mailto:lukas@open-bricks.org)).
 3. Please provide a clear description of the vulnerability, reproduction steps, affected platform/environment, and impact assessment.
 4. **Binding Response SLA**: We commit to acknowledging receipt within **48 hours** and providing an initial triage assessment within **5 business days**, followed by coordinated remediation.
 
@@ -148,7 +148,7 @@ Einträge wird dadurch nicht abgewehrt. Windows-ACLs bleiben unverändert.
 Sollten Sie eine Sicherheitslücke oder eine Verletzung der Sicherheitsrichtlinien in `ellmos-scheduler` feststellen:
 
 1. **Bitte erstellen Sie kein öffentliches Issue.**
-2. Melden Sie die Schwachstelle vertraulich über [GitHub Security Advisories](https://github.com/ellmos-ai/ellmos-scheduler/security/advisories) oder per E-Mail an [security@ellmos.ai](mailto:security@ellmos.ai) (Fallback: [security@open-bricks.org](mailto:security@open-bricks.org), [support@lukasgeiger.com](mailto:support@lukasgeiger.com), [lukas@open-bricks.org](mailto:lukas@open-bricks.org)).
+2. Melden Sie die Schwachstelle vertraulich über [GitHub Security Advisories](https://github.com/open201miles/201miles-scheduler/security/advisories) oder per E-Mail an [security@ellmos.ai](mailto:security@ellmos.ai) (Fallback: [security@open-bricks.org](mailto:security@open-bricks.org), [support@lukasgeiger.com](mailto:support@lukasgeiger.com), [lukas@open-bricks.org](mailto:lukas@open-bricks.org)).
 3. Bitte fügen Sie eine Beschreibung, Reproduktionsschritte und eine Einschätzung der Auswirkungen bei.
 4. **Verbindliche Reaktions-SLA**: Wir verpflichten uns, den Eingang von Sicherheitsmeldungen innerhalb von **48 Stunden** zu bestätigen und innerhalb von **5 Werktagen** eine fundierte erste Triage-Bewertung bereitzustellen.
 
