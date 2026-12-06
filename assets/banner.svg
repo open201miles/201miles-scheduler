@@ -632,7 +632,7 @@
 
   <!-- ==================== LAYER 9: BRANDING WORDMARK & TAGLINE ==================== -->
   <!-- 
-    "ellmos Scheduler" as a wordmark, secondary to the illustration.
+    "201miles-scheduler" as a wordmark, secondary to the illustration.
     Placed in the open morning sky at upper left with supreme legibility, 
     accompanied by the exact candidate tagline from the project brief.
   -->
@@ -642,8 +642,7 @@
 
     <!-- Wordmark -->
     <text x="0" y="0" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="54" font-weight="900" letter-spacing="-0.8">
-      <tspan fill="#0f172a">ellmos </tspan>
-      <tspan fill="#e11d48">Scheduler</tspan>
+      <tspan fill="#0f172a">201miles-</tspan><tspan fill="#e11d48">scheduler</tspan>
     </text>
 
     <!-- Project Tagline (Directly from brief) -->
