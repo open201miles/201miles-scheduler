@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- `SchedulerStore.latest_runs_by_job` probed per job instead of per run: the correlated subquery called the `scheduler_utc` UDF O(runs per job squared) times (8.5k runs of one job kept a status-reading service at 100% CPU for ~2 minutes per read). Results are unchanged.
+
 ## [0.3.7] - 2026-11-18
 
 ### Interval misfire policy

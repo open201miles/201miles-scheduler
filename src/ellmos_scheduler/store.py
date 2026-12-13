@@ -761,21 +761,22 @@ class SchedulerStore:
         return result
 
     def latest_runs_by_job(self) -> dict[str, dict[str, Any]]:
+        # One ordered probe per job. A correlated subquery per run would call the
+        # scheduler_utc UDF O(runs per job squared) times: 8.5k runs of one job
+        # cost ~2 minutes of CPU on every status read.
         with self.read_connection() as conn:
-            rows = conn.execute(
-                """
-                SELECT r.*
-                FROM runs r
-                WHERE r.run_id = (
-                    SELECT latest.run_id
-                    FROM runs latest
-                    WHERE latest.job_id = r.job_id
-                    ORDER BY scheduler_utc(latest.scheduled_for) DESC, latest.attempt DESC
+            result: dict[str, dict[str, Any]] = {}
+            for (job_id,) in conn.execute("SELECT DISTINCT job_id FROM runs").fetchall():
+                row = conn.execute(
+                    """
+                    SELECT * FROM runs WHERE job_id = ?
+                    ORDER BY scheduler_utc(scheduled_for) DESC, attempt DESC
                     LIMIT 1
-                )
-                """
-            ).fetchall()
-        return {str(row["job_id"]): dict(row) for row in rows}
+                    """,
+                    (job_id,),
+                ).fetchone()
+                result[str(job_id)] = dict(row)
+        return result
 
     def latest_successful_runs_by_job(self) -> dict[str, dict[str, Any]]:
         """Return each job's latest success by completion time in one read pass.

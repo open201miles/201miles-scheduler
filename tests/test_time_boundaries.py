@@ -197,3 +197,27 @@ def test_admission_rechecks_clock_after_waiting_for_writer(tmp_path, monkeypatch
     assert done.is_set() and not worker.is_alive()
     assert len(errors) == 1 and isinstance(errors[0], RunStateConflict)
     assert store.recent_runs()[0]['status'] == 'claimed'
+
+
+def test_latest_runs_by_job_scales_linearly_with_run_history(tmp_path, monkeypatch):
+    """A correlated subquery made this O(n^2) UDF calls (8.5k runs ~ 2 min CPU)."""
+    calls = 0
+    original = store_module._utc_order_key
+
+    def counting(value):
+        nonlocal calls
+        calls += 1
+        return original(value)
+
+    monkeypatch.setattr(store_module, '_utc_order_key', counting)
+    store = _store(tmp_path)
+    runs = 300
+    with store.connect() as connection:
+        for index in range(runs):
+            stamp = f'2026-10-16T00:{index // 60:02d}:{index % 60:02d}Z'
+            connection.execute('''INSERT INTO runs(run_id, job_id, scheduled_for, claimed_by,
+                lease_expires_at, status, finished_at) VALUES (?, 'a', ?, 'worker', ?, 'succeeded', ?)''',
+                (f'run-{index}', stamp, stamp, stamp))
+    calls = 0
+    assert store.latest_runs_by_job()['a']['run_id'] == f'run-{runs - 1}'
+    assert calls <= 2 * runs
