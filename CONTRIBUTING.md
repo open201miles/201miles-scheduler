@@ -76,7 +76,7 @@ Before submitting any Pull Request, ensure that all quality gates pass cleanly:
 
 ### 5. Reporting Security Vulnerabilities
 
-Please do not open public GitHub issues for security vulnerabilities. Instead, refer to our [Security Policy](SECURITY.md) and report via `security@open-bricks.org` in accordance with our binding 48-hour response SLA.
+Please do not open public GitHub issues for security vulnerabilities. Instead, refer to our [Security Policy](SECURITY.md) and report via `kontakt@lukas-geiger-ai.de` in accordance with our targeted 48-hour response SLA.
 
 ---
 

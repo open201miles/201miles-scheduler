@@ -17,7 +17,6 @@
 [![Ecosystem: ellmos-ai](https://img.shields.io/badge/ecosystem-ellmos--ai-purple.svg)](https://github.com/ellmos-ai)
 [![Umbrella: open-bricks](https://img.shields.io/badge/umbrella-open--bricks-blueviolet.svg)](https://github.com/open-bricks)
 [![LLM-Ready: llms.txt](https://img.shields.io/badge/LLM--Ready-llms.txt-orange.svg)](llms.txt)
-[![Verified](https://img.shields.io/badge/verified-2026--10--02-brightgreen.svg)](llms.txt)
 [![Contributing: Guide](https://img.shields.io/badge/contributing-guide-blue.svg)](CONTRIBUTING.md)
 [![Level 1 SBOM: Inventory](https://img.shields.io/badge/Level%201%20SBOM-Declared%20Inventory-blue.svg)](THIRD_PARTY_LICENSES.txt)
 [![Security SLA](https://img.shields.io/badge/security%20sla-48h%20response-blue.svg)](SECURITY.md)
@@ -28,7 +27,7 @@
 
 1. [Overview & Core Identity](#sec-01)
 2. [Target Personas & High-Intent SEO Queries](#sec-02)
-3. [Comparative Matrix vs. Alternatives](#sec-03)
+3. [At a glance](#sec-03)
 4. [Governance & Runtime Invariants Matrix](#sec-04)
 5. [Visual Architecture & System Overview](#sec-05)
 6. [Execution & Authority Preflight Lifecycle](#sec-06)
@@ -92,29 +91,23 @@ Engineered for autonomous agent workflows, deterministic automation, and enterpr
 - **Pain Point:** Cron jobs execute blindly without verifying whether approval decisions, security policies, or dependency invariants have changed.
 - **Solution:** Dual read-only passes + SHA-256 authority preflight (`--require-authorities`) and locally stored hash/readback records with explicit integrity limits.
 
-### High-Intent Search Queries & Discoverability
-- **Primary Intent:** `python deterministic local scheduler`, `sqlite lease claim scheduler`, `zero-egress task scheduler`, `agentic swarm periodic job runner`, `cron interval scheduler python stdlib`.
-- **Long-Tail & Architecture:** `standalone cron runner without redis`, `local agent memory compaction scheduler`, `offline task runner python zoneinfo`, `authority preflight execution gate`, `safe subprocess argv executor`.
-
 ---
 
 <a id="sec-03"></a><a id="comparative-matrix-vs-alternatives"></a><a id="comparative-matrix"></a>
-## 3. Comparative Matrix vs. Alternatives
+## 3. At a glance
 
-The following matrix compares `ellmos-scheduler` against four common industry alternatives across ten critical architectural and governance dimensions:
-
-| Dimension / Capability | `ellmos-scheduler` | OS Cron / Windows Task Scheduler | Celery Beat / Redis Queue | APScheduler | Cloud Schedulers (AWS/GCP) |
-|---|---|---|---|---|---|
-| **Local state / network boundary (`INV-LOCAL-01`)** | **Local state; executor network rights unchanged** | Local OS daemon | Requires network broker | In-process daemon | Cloud SaaS dependent |
-| **Concurrency & Leases (`INV-CONC-03`)** | **Atomic SQLite Leases** | None (runs overlap) | Distributed Redis lock | In-memory locks | Distributed cloud lock |
-| **Authority Preflight Gate (`INV-AUTH-04`)** | **SHA-256 Dual-Check** | None | None | None | IAM Policy checks |
-| **Privilege Model (`INV-PRIV-02`)** | **Caller permissions (RunAsInvoker)** | Often root / SYSTEM | User or daemon | In-process thread | Cloud IAM role |
-| **Audit Trail & Receipts (`INV-SLA-10`)** | **Local DB records with SHA-256 hashes** | System syslog / Event Log | Task results in broker | Ephemeral in-memory | CloudWatch / Cloud Audit |
-| **Multi-OS Parity (`INV-PLAT-09`)** | **CI matrix; native acceptance separate**| Disparate syntax/tools | High | High | N/A (Cloud managed) |
-| **Agent & Swarm Ready (`INV-MOD-08`)** | **Native (COMA/MarbleRun)** | Requires custom scripts | Generic workers | Generic callables | Webhooks / Lambdas |
-| **Shell Injection Safety (`INV-EXEC-06`)** | **Strict argv (`shell=False`)** | Shell string execution | Mixed | Python callables | Container entrypoint |
-| **Stream Encoding Hygiene (`INV-STRM-05`)**| **Strict selected codec; UTF-8 default** | OS default / Lossy | Serialized strings | Process stdout | Cloud logging streams |
-| **Fault Recovery & Leases (`INV-RES-07`)** | **Auto-Abandoned Recovery** | Deadlocks / Overlaps | Worker heartbeat loss | None / Memory loss | Dead-Letter Queues |
+| Dimension / Capability | `ellmos-scheduler` |
+|---|---|
+| **Local state / network boundary (`INV-LOCAL-01`)** | **Local state; executor network rights unchanged** |
+| **Concurrency & Leases (`INV-CONC-03`)** | **Atomic SQLite Leases** |
+| **Authority Preflight Gate (`INV-AUTH-04`)** | **SHA-256 Dual-Check** |
+| **Privilege Model (`INV-PRIV-02`)** | **Caller permissions (RunAsInvoker)** |
+| **Audit Trail & Receipts (`INV-SLA-10`)** | **Local DB records with SHA-256 hashes** |
+| **Multi-OS Parity (`INV-PLAT-09`)** | **CI matrix; native acceptance separate**|
+| **Agent & Swarm Ready (`INV-MOD-08`)** | **Native (COMA/MarbleRun)** |
+| **Shell Injection Safety (`INV-EXEC-06`)** | **Strict argv (`shell=False`)** |
+| **Stream Encoding Hygiene (`INV-STRM-05`)**| **Strict selected codec; UTF-8 default** |
+| **Fault Recovery & Leases (`INV-RES-07`)** | **Auto-Abandoned Recovery** |
 
 For detailed competitive positioning benchmarks and architectural evaluations, see [`MARKETING-LOG.txt`](MARKETING-LOG.txt).
 
@@ -180,7 +173,7 @@ The following ten identifiers describe implemented mechanisms and their boundari
 |  - Caller permissions (RunAsInvoker); no automatic privilege drop            |
 |  - Strict Shell Injection Safety: explicit argv only, shell=False (INV-EXEC-06)|
 |  - Declared license inventory; resolved dependencies need separate audit     |
-|  - Statutory Notice § 521 BGB Gefälligkeitsrecht & Binding 48h Security SLA  |
+|  - Statutory Notice § 521 BGB Gefälligkeitsrecht & Targeted 48h Security SLA |
 +-------------------------------------------------------------------------------+
 ```
 
@@ -589,7 +582,7 @@ Detailed Level 1 SBOM and dependency transparency records are available in [`THI
 The provision of this software and its associated documentation is gratuitous (unentgeltliche Bereitstellung). In accordance with the statutory liability regime under German Civil Law governing gratuitous services (**§ 521 BGB** — *Haftung des Schenkers*), liability for any defects of quality or title (Sach- und Rechtsmängel) is strictly limited to cases of intentional misconduct (**Vorsatz**) and gross negligence (**grobe Fahrlässigkeit**). Any broader statutory warranty or tortious liability for slight negligence is expressly excluded to the fullest extent permitted by applicable law.
 
 ### Security Policy & Vulnerability Response SLA
-We commit to acknowledging vulnerability reports within **48 hours** and providing an initial triage assessment within **5 business days** via `security@open-bricks.org` and `security@ellmos.ai`. For full details, see [`SECURITY.md`](SECURITY.md).
+We aim to acknowledge vulnerability reports within **48 hours** and to provide an initial triage assessment within **5 business days** via `kontakt@lukas-geiger-ai.de`. For full details, see [`SECURITY.md`](SECURITY.md).
 
 ## One-shot triggers: target and current implementation (2026-11-04)
 

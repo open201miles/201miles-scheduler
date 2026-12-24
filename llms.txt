@@ -41,4 +41,4 @@
 - **Test-Suite**: Consult exact-revision CI for passed/skipped counts; this index is not a test receipt.
 - **Last-checked**: 2026-10-02 (Audit-Historie: 2026-09-29, 2026-09-26, 2026-09-23)
 - **Statutory Notice**: § 521 BGB Gefälligkeitsrecht (gratuitous service liability limited to intent & gross negligence)
-- **Security SLA**: Binding 48h initial acknowledgment & 5 business days triage via security@open-bricks.org
+- **Security SLA**: Targeted 48h initial acknowledgment & 5 business days triage via kontakt@lukas-geiger-ai.de
