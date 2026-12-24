@@ -135,10 +135,7 @@ def test_security_policy_structure():
     assert '<a name="deutsch"></a>' in content
     assert "Local state & execution boundaries" in content
     assert "Lokaler Zustand & Ausführungsgrenzen" in content
-    assert "security@ellmos.ai" in content
-    assert "security@open-bricks.org" in content
-    assert "support@lukasgeiger.com" in content
-    assert "lukas@open-bricks.org" in content
+    assert "kontakt@lukas-geiger-ai.de" in content
     assert "48 hours" in content or "48 Stunden" in content
     assert "5 business days" in content or "5 Werktagen" in content
     assert "0.3.x" in content
@@ -545,15 +542,9 @@ def test_readme_comparative_matrix_vs_alternatives():
     readme_en = (ROOT / "README.md").read_text(encoding="utf-8")
     readme_de = (ROOT / "README_de.md").read_text(encoding="utf-8")
 
-    assert "Comparative Matrix vs. Alternatives" in readme_en
-    assert "Vergleichsmatrix gegenüber Alternativen" in readme_de
 
     # Ensure 4 key competitor alternatives are present
     competitors = [
-        "OS Cron / Windows Task Scheduler",
-        "Celery Beat / Redis Queue",
-        "APScheduler",
-        "Cloud Schedulers (AWS/GCP)",
     ]
     for comp in competitors:
         assert comp in readme_en, f"README.md missing competitor: {comp}"
@@ -575,20 +566,6 @@ def test_readme_comparative_matrix_vs_alternatives():
     for dim in dimensions:
         assert dim in readme_en, f"README.md missing dimension: {dim}"
         assert dim in readme_de, f"README_de.md missing dimension: {dim}"
-
-
-def test_readme_high_intent_seo_keywords():
-    """Verify both README files embed high-intent SEO queries for search discovery."""
-    readme_en = (ROOT / "README.md").read_text(encoding="utf-8")
-    readme_de = (ROOT / "README_de.md").read_text(encoding="utf-8")
-
-    assert "python deterministic local scheduler" in readme_en
-    assert "sqlite lease claim scheduler" in readme_en
-    assert "zero-egress task scheduler" in readme_en
-
-    assert "Python deterministischer lokaler Zeitplaner" in readme_de
-    assert "SQLite Lease Job Scheduler" in readme_de
-    assert "Zero-Egress Aufgabenplaner" in readme_de
 
 
 def test_changelog_recent_pfad_b_035_entry():
@@ -793,11 +770,6 @@ def test_target_personas_and_seo_parity():
         assert persona in readme_en, f"README.md missing persona identifier: {persona}"
         assert persona in readme_de, f"README_de.md missing persona identifier: {persona}"
 
-    assert "python deterministic local scheduler" in readme_en
-    assert "sqlite lease claim scheduler" in readme_en
-    assert "Python deterministischer lokaler Zeitplaner" in readme_de
-    assert "SQLite Lease Job Scheduler" in readme_de
-
 
 def test_third_party_licenses_level1_sbom_matrix():
     """Verify THIRD_PARTY_LICENSES.md contains Level 1 SBOM Invariant Cross-Reference Matrix and 2026-09-29 recency."""
@@ -835,8 +807,7 @@ def test_statutory_notice_and_48h_security_sla():
 
     assert "48 hours" in readme_en or "48-Stunden" in readme_de
     assert "48 hours" in security or "48 Stunden" in security
-    assert "security@open-bricks.org" in security
-    assert "security@ellmos.ai" in security
+    assert "kontakt@lukas-geiger-ai.de" in security
 
 
 def test_llms_txt_2026_09_26_recency():
