@@ -8,6 +8,11 @@
   "status": "active",
   "visibility": "public",
   "description": "Eigenständiger Zeitgeber, Lease-/Claim-Manager und Run-Recorder für ellmos-Stacks mit BACH-Consumer- und Executor-Adaptern.",
+  "languages": ["de", "en"],
+  "docs": {
+    "readme": "README.md",
+    "doc_de": "README_de.md"
+  },
   "package": "ellmos-scheduler",
   "entrypoints": {
     "cli": "python -m ellmos_scheduler",
