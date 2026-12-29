@@ -5,9 +5,11 @@ import re
 import subprocess
 from codecs import lookup
 from dataclasses import dataclass
+from pathlib import PurePath
 from types import MappingProxyType
 from typing import Any, Callable, Mapping
 
+from . import countdown
 from ._command_process import run_command
 from .context import ExecutionContext
 
@@ -124,13 +126,14 @@ def command_executor(payload: dict[str, Any], timeout_seconds: int, *,
             del env[key]
     env["PYTHONIOENCODING"] = f"{output_encoding}:strict"
     try:
-        completed = run_command(
-            argv,
-            cwd=cwd,
-            env=env,
-            timeout=timeout_seconds,
-            detach_on_success=_detach_on_success,
-        )
+        with countdown.for_run(PurePath(argv[0]).name, timeout_seconds, env):
+            completed = run_command(
+                argv,
+                cwd=cwd,
+                env=env,
+                timeout=timeout_seconds,
+                detach_on_success=_detach_on_success,
+            )
     except subprocess.TimeoutExpired as exc:
         try:
             output = _decode_stream(exc.stdout, output_encoding)

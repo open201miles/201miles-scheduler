@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 from typing import Sequence
 
+from . import countdown_cli
 from .authorities import DEFAULT_AUTHORITY_REGISTRY
 from .bach import import_legacy_jobs
 from .executors import executor_names
@@ -97,6 +98,7 @@ def parser() -> argparse.ArgumentParser:
     serve = sub.add_parser("serve")
     serve.add_argument("--poll-seconds", type=float, default=5.0)
     serve.add_argument("--require-authorities", action="store_true")
+    countdown_cli.add_parser(sub)
     return result
 
 
@@ -114,6 +116,8 @@ def _print(value: object, as_json: bool) -> None:
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = parser().parse_args(argv)
+    if args.command == "countdown":
+        return countdown_cli.run(args)
     if args.command == "executors":
         _print(list(executor_names()), args.json)
         return 0
