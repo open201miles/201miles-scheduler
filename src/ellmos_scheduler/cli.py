@@ -71,7 +71,11 @@ def parser() -> argparse.ArgumentParser:
     import_bach = sub.add_parser("import-bach")
     import_bach.add_argument("--source-db", type=Path, required=True)
     import_bach.add_argument("--bach-root", type=Path)
-    import_bach.add_argument("--timezone", default="UTC")
+    import_bach.add_argument(
+        "--timezone",
+        required=True,
+        help="IANA zone the old jobs were written in, e.g. Europe/Berlin (BACH stored local times)",
+    )
     import_bach.add_argument("--dry-run", action="store_true")
     import_bach.add_argument("--json", action="store_true")
 

@@ -158,6 +158,7 @@ def test_bach_interval_parser_and_due_parity():
         "30m",
         now=now,
         last_run="2026-07-28T11:45:00+00:00",
+        timezone_name="UTC",
     ) == datetime(2026, 7, 28, 12, 15, tzinfo=UTC)
     # If that time is already past, BACH resets to now + interval.
     assert legacy_next_due(
@@ -165,6 +166,7 @@ def test_bach_interval_parser_and_due_parity():
         "30m",
         now=now,
         last_run="2026-07-28T10:00:00+00:00",
+        timezone_name="UTC",
     ) == datetime(2026, 7, 28, 12, 30, tzinfo=UTC)
 
 
@@ -185,6 +187,7 @@ def test_cron_day_fields_match_bach_croniter_or_semantics():
         "cron",
         "0 9 13 * 1",
         now=datetime(2026, 7, 28, 12, 0, tzinfo=UTC),
+        timezone_name="UTC",
     )
     assert result == datetime(2026, 8, 3, 9, 0, tzinfo=UTC)
 
@@ -207,6 +210,7 @@ def test_legacy_mapping_preserves_provenance_and_due():
         },
         now=datetime(2026, 7, 28, 12, 0, tzinfo=UTC),
         bach_root="C:\\bach",
+        timezone_name="UTC",
     )
     assert mapped.job_id == "bach:7"
     assert mapped.executor == "subprocess"
@@ -233,6 +237,7 @@ def test_legacy_command_shell_expansions_are_rejected():
             map_legacy_job(
                 {**base, "command": command},
                 now=datetime(2026, 7, 28, 12, 0, tzinfo=UTC),
+                timezone_name="UTC",
             )
         except ValueError as error:
             assert "manual argv conversion" in str(error)
@@ -252,6 +257,7 @@ def test_import_is_read_only_idempotent_and_reports_skips(tmp_path):
         now=now,
         bach_root=tmp_path,
         dry_run=True,
+        timezone_name="UTC",
     )
     assert preview.ready == 2
     assert preview.imported == 0
@@ -263,6 +269,7 @@ def test_import_is_read_only_idempotent_and_reports_skips(tmp_path):
         target,
         now=now,
         bach_root=tmp_path,
+        timezone_name="UTC",
     )
     assert report.imported == 2
     assert report.skipped == 3
@@ -274,7 +281,7 @@ def test_import_is_read_only_idempotent_and_reports_skips(tmp_path):
     provenance = json.loads(jobs[0]["payload_json"])["_bach"]
     assert provenance["name"] == "interval script"
 
-    repeated = import_legacy_jobs(source, target, now=now, bach_root=tmp_path)
+    repeated = import_legacy_jobs(source, target, now=now, bach_root=tmp_path, timezone_name="UTC")
     assert repeated.imported == 0
     assert repeated.skipped == 5
     assert len(target.list_jobs()) == 2
@@ -298,6 +305,7 @@ def test_dry_run_does_not_modify_existing_target(tmp_path):
         target,
         now=datetime(2026, 7, 28, 12, 0, tzinfo=UTC),
         dry_run=True,
+        timezone_name="UTC",
     )
 
     assert _sha256(target.path) == before
@@ -336,7 +344,7 @@ def test_import_rejects_identical_source_and_target_without_mutation(tmp_path):
     conn.close()
 
     try:
-        import_legacy_jobs(source, SchedulerStore(source))
+        import_legacy_jobs(source, SchedulerStore(source), timezone_name="UTC")
     except ValueError as error:
         assert "must be different files" in str(error)
     else:
@@ -345,7 +353,7 @@ def test_import_rejects_identical_source_and_target_without_mutation(tmp_path):
     hardlink = tmp_path / "hardlinked-target.db"
     os.link(source, hardlink)
     try:
-        import_legacy_jobs(source, SchedulerStore(hardlink))
+        import_legacy_jobs(source, SchedulerStore(hardlink), timezone_name="UTC")
     except ValueError as error:
         assert "must be different files" in str(error)
     else:
@@ -370,6 +378,7 @@ def test_bach_consumer_adapter_exposes_status_jobs_and_controls(tmp_path):
         source,
         now=datetime(2026, 7, 28, 12, 0, tzinfo=UTC),
         bach_root=tmp_path,
+        timezone_name="UTC",
     )
 
     assert adapter.status()["provider"] == "ellmos-scheduler"
@@ -401,6 +410,7 @@ def test_imported_bach_script_runs_end_to_end_through_adapter(tmp_path):
         source,
         now=datetime(2026, 7, 28, 12, 0, tzinfo=UTC),
         bach_root=tmp_path,
+        timezone_name="UTC",
     )
 
     adapter.pause(job_id="7")
@@ -476,6 +486,8 @@ def test_import_bach_cli_dry_run_does_not_create_target(tmp_path, capsys):
             "import-bach",
             "--source-db",
             str(source),
+            "--timezone",
+            "Europe/Berlin",
             "--dry-run",
             "--json",
         ]
@@ -484,6 +496,14 @@ def test_import_bach_cli_dry_run_does_not_create_target(tmp_path, capsys):
     assert not target.exists()
     report = json.loads(capsys.readouterr().out)
     assert report["ready"] == 2
+
+
+def test_import_bach_cli_requires_the_zone_of_the_old_jobs(tmp_path, capsys):
+    source = _legacy_db(tmp_path / "bach.db")
+    with pytest.raises(SystemExit) as stop:
+        main(["--db", str(tmp_path / "state.db"), "import-bach", "--source-db", str(source), "--dry-run"])
+    assert stop.value.code == 2
+    assert "--timezone" in capsys.readouterr().err
 
 
 def test_bach_jobs_project_last_success_separately_from_latest_run(tmp_path):
