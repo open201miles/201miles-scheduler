@@ -330,6 +330,11 @@ Executoren benötigen separate Kontrollen; eine allgemeine CPU-/Speicher- oder
 Rechtesandbox entsteht nicht. Die Datenbank behält weiterhin höchstens 20.000 Zeichen
 je Ausgabe-/Fehlerfeld.
 
+Ein gestarteter Befehl kann ablesen, wie viel Zeit ihm bleibt: `COUNTDOWN_ID` nennt eine
+kleine JSON-Datei mit seiner Frist. `ellmos-scheduler countdown` startet, zeigt und stoppt
+solche Countdowns von Hand. Das mit anderen Werkzeugen geteilte Format beschreibt
+[Countdowns](docs/countdown.md).
+
 Ein ausdrücklicher MarbleRun-Aufruf mit `background: true` übergibt verbliebene
 Arbeit erst nach erfolgreichem Ende seiner CLI. stdout/stderr werden verworfen,
 damit Hintergrundprozesse keine Ausgabepipes offen halten. Erfolg bestätigt den

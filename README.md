@@ -327,6 +327,10 @@ the group, brokered services and custom executors require separate controls;
 this adds no general CPU/memory or privilege sandbox. Database output/error
 retention remains 20,000 characters per field.
 
+A started command can read how much time it has left: `COUNTDOWN_ID` names a small JSON
+file with its deadline. `ellmos-scheduler countdown` starts, shows and stops such countdowns
+by hand. See [countdowns](docs/countdown.md) for the format shared with other tools.
+
 An explicit MarbleRun `background: true` dispatch delegates remaining work only
 after its CLI exits successfully. Its stdout/stderr are discarded so background
 children cannot hold capture pipes open. Success confirms dispatch, not chain
