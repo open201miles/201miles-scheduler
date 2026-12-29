@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed: time zone required for the BACH import
+- `import-bach` and the Python import functions now require the time zone of the old jobs. The silent default was UTC, although BACH stored local times, so a forgotten zone shifted imported cron jobs by one or two hours.
+
 ### Fixed
 - `SchedulerStore.latest_runs_by_job` probed per job instead of per run: the correlated subquery called the `scheduler_utc` UDF O(runs per job squared) times (8.5k runs of one job kept a status-reading service at 100% CPU for ~2 minutes per read). Results are unchanged.
 

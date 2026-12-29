@@ -119,7 +119,7 @@ def legacy_next_due(
     *,
     now: datetime,
     last_run: Any = None,
-    timezone_name: str = "UTC",
+    timezone_name: str,
 ) -> datetime:
     """Reproduce the due calculation in BACH's daemon_service.py."""
     if now.tzinfo is None:
@@ -211,7 +211,7 @@ def map_legacy_job(
     row: Mapping[str, Any],
     *,
     now: datetime,
-    timezone_name: str = "UTC",
+    timezone_name: str,
     bach_root: str | Path | None = None,
 ) -> MigratedJob:
     """Map one BACH scheduler_jobs row without writing either database."""
@@ -337,7 +337,7 @@ def import_legacy_jobs(
     store: SchedulerStore | None,
     *,
     now: datetime | None = None,
-    timezone_name: str = "UTC",
+    timezone_name: str,
     bach_root: str | Path | None = None,
     dry_run: bool = False,
 ) -> MigrationReport:
