@@ -1,5 +1,6 @@
 import json
 import os
+import subprocess
 import sys
 import threading
 from datetime import datetime, timedelta, timezone
@@ -42,7 +43,8 @@ def test_shared_invalid_cases(case):
         countdown.decode(json.dumps(case["file"]).encode())
 
 
-@pytest.mark.parametrize("raw", [b"", b"{", b"\xff", b" " * 5000, b"[" * 4000, b'{"schema":NaN}'])
+@pytest.mark.parametrize("raw", [b"", b"{", b"\xff", b" " * 5000, b"[" * 4000, b'{"schema":NaN}',
+                                 b"\xef\xbb\xbf" + json.dumps(CASES["valid"][0]["file"]).encode()])
 def test_damaged_files_are_rejected(raw):
     with pytest.raises(CountdownError):
         countdown.decode(raw)
@@ -109,6 +111,23 @@ def test_list_skips_foreign_files_and_start_removes_old_ones(folder):
     assert (folder / "broken.json").exists()
 
 
+@pytest.mark.parametrize("number", ["5000", "5000.0", "5e3"])
+def test_a_whole_number_may_be_written_as_a_fraction(number):
+    raw = json.dumps({**CASES["valid"][0]["file"], "ends_at": None, "remaining_ms": 1}).replace('_ms": 1', f'_ms": {number}')
+    remaining = countdown.decode(raw.encode()).remaining_ms
+    assert (remaining, type(remaining)) == (5000, int)
+
+
+def test_a_countdown_too_far_away_is_not_damaged_by_pause(folder):
+    item = countdown.start("far", 60_000)
+    path = folder / f"{item.id}.json"
+    path.write_text(path.read_text(encoding="utf-8").replace(item.ends_at, "2999-01-01T00:00:00.000Z"), encoding="utf-8")
+    before = path.read_bytes()
+    with pytest.raises(CountdownError, match="366 days"):
+        countdown.pause(item.id)
+    assert path.read_bytes() == before
+
+
 def test_readers_never_see_half_a_file():
     item = countdown.start("busy", 60_000)
     done, failures = threading.Event(), []
@@ -122,15 +141,17 @@ def test_readers_never_see_half_a_file():
             except CountdownError as error:
                 failures.append(error)
 
-    reader = threading.Thread(target=read)
-    reader.start()
+    readers = [threading.Thread(target=read) for _ in range(6)]
+    for reader in readers:
+        reader.start()
     try:
         for _ in range(30):
             countdown.pause(item.id)
             countdown.resume(item.id)
     finally:
         done.set()
-        reader.join()
+        for reader in readers:
+            reader.join()
     assert failures == []
 
 
@@ -182,6 +203,29 @@ def test_two_sessions_each_see_only_their_own(folder):
     assert seen["a"][0] != seen["b"][0] and left["a"] < 61_000 < 2_000_000 < left["b"]
 
 
+@pytest.mark.skipif(os.name != "nt", reason="Windows access rights")
+def test_a_run_starts_when_the_folder_is_read_only(folder):
+    folder.mkdir()
+    subprocess.run(["icacls", str(folder), "/deny", "*S-1-1-0:(WD)"], check=True, capture_output=True)
+    try:
+        with pytest.raises(PermissionError):
+            countdown.start("x", 60_000)
+        assert command_executor({"argv": [sys.executable, "-c", "print(1)"]}, 30).status == "succeeded"
+    finally:
+        subprocess.run(["icacls", str(folder), "/remove:d", "*S-1-1-0"], check=True, capture_output=True)
+    assert list(folder.iterdir()) == []
+
+
+def test_a_foreign_name_does_not_break_a_narrow_pipe(tmp_path):
+    countdown.start("Pr\u00fcfung \u533b", 60_000)
+    env = {key: value for key, value in os.environ.items() if key != "PYTHONUTF8"} | {
+        "PYTHONIOENCODING": "cp1252", "PYTHONPATH": str(Path(countdown.__file__).parents[1])}
+    shown = subprocess.run([sys.executable, "-m", "ellmos_scheduler", "--db", str(tmp_path / "s.db"), "countdown", "list"],
+                           env=env, capture_output=True)
+    assert shown.returncode == 0, shown.stderr
+    assert "Pr\u00fcfung ?" in shown.stdout.decode("cp1252")
+
+
 def cli(capsys, tmp_path, *argv):
     code = main(["--db", str(tmp_path / "s.db"), "countdown", *argv])
     captured = capsys.readouterr()
@@ -222,9 +266,15 @@ def test_command_at_the_end(capsys, tmp_path, folder):
     (result,) = service.tick(now=end + timedelta(minutes=1))
     assert (result["job_id"], result["status"]) == (f"countdown.{ident}", "succeeded") and marker.exists()
 
+    path = folder / f"{ident}.json"
+    path.write_text(path.read_text(encoding="utf-8").replace(countdown.load(ident).ends_at, "2020-01-01T00:00:00.000Z"),
+                    encoding="utf-8")
+    code, _, note = cli(capsys, tmp_path, "stop", ident)
+    assert code == 0 and "already started keeps running" in note and not path.exists()
+
 
 def test_a_failed_follow_up_leaves_no_countdown(capsys, tmp_path, folder):
     (tmp_path / "s.db").write_text("not a database " * 100, encoding="utf-8")
-    with pytest.raises(Exception, match="database"):
-        cli(capsys, tmp_path, "start", "x", "5m", "--after", '["x"]')
-    assert list(folder.iterdir()) == []
+    code, _, error = cli(capsys, tmp_path, "start", "x", "5m", "--after", '["x"]')
+    assert code == 2 and "database" in error and list(folder.iterdir()) == []
+    assert cli(capsys, tmp_path, "stop", "x")[0] == 2

@@ -4,7 +4,9 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import sqlite3
 import sys
+from datetime import datetime, timezone
 from typing import Any
 
 from . import countdown
@@ -29,9 +31,11 @@ def add_parser(commands: Any) -> None:
 
 
 def run(args: argparse.Namespace) -> int:
+    if hasattr(sys.stdout, "reconfigure"):  # A name another program wrote must not break a cp1252 pipe.
+        sys.stdout.reconfigure(errors="replace")
     try:
         return _run(args)
-    except (OSError, ValueError) as error:
+    except (OSError, ValueError, sqlite3.Error) as error:
         print(f"countdown: {error}", file=sys.stderr)
         return 2
 
@@ -55,6 +59,9 @@ def _run(args: argparse.Namespace) -> int:
         follow_up = _follow_up(args)
         if follow_up is not None:
             follow_up.set_enabled(_job(args.id), False)
+            if countdown.load(args.id).state(datetime.now(timezone.utc)) == "expired":
+                print("countdown: the end was reached; a command that has already started keeps running",
+                      file=sys.stderr)
         countdown.stop(args.id, force=follow_up is not None)
         print(args.id)
     elif args.action in {"pause", "resume"}:

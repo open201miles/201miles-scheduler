@@ -8,21 +8,25 @@ from __future__ import annotations
 import contextlib
 import json
 import os
+import random
 import re
 import secrets
-import tempfile
 import time
 from collections.abc import Callable, Iterator, Mapping
 from dataclasses import asdict, dataclass, replace
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from typing import TypeVar
 
+T = TypeVar("T")
 SCHEMA = "countdown.v1"
 DIR_VARIABLE = "COUNTDOWN_DIR"
 ID_VARIABLE = "COUNTDOWN_ID"
 MAX_FILE_BYTES = 4096
 MAX_MS = 366 * 24 * 60 * 60 * 1000
 KEEP_EXPIRED = timedelta(days=1)
+READ_PATIENCE = 0.3  # seconds; a file that stays locked must not hold up whoever only looks
+WRITE_PATIENCE = 3.0
 
 UTC = timezone.utc
 _ID = re.compile(r"[a-z0-9][a-z0-9-]{0,63}")
@@ -74,7 +78,7 @@ def clock(milliseconds: int) -> str:
 
 def parse_duration(text: str) -> int:
     """Milliseconds from 90, 90s, 5m, 1h30m, 5:00 or 1:30:00."""
-    value = text.strip().lower()
+    value = text.strip(" \t\r\n").lower()
     if _CLOCK.fullmatch(value):
         seconds = 0
         for part in value.split(":"):
@@ -102,13 +106,18 @@ def decode(raw: bytes) -> Countdown:
         raise CountdownError("countdown id is invalid")
     if not _is_label(name) or not name or not _is_label(owner) or type(data.get("fixed")) is not bool:
         raise CountdownError("countdown name, owner or fixed is invalid")
-    ends_at, remaining = data.get("ends_at"), data.get("remaining_ms")
+    if "ends_at" not in data or "remaining_ms" not in data:
+        raise CountdownError("ends_at and remaining_ms must both be present")
+    ends_at, remaining = data["ends_at"], data["remaining_ms"]
     if (ends_at is None) == (remaining is None):
         raise CountdownError("countdown needs either ends_at or remaining_ms")
     if ends_at is not None:
         _parse_instant(ends_at)
-    elif type(remaining) is not int or not 0 <= remaining <= MAX_MS:
-        raise CountdownError("remaining_ms is invalid")
+    else:
+        if type(remaining) is float and remaining.is_integer():  # JSON has one number type: 5000.0 is 5000
+            remaining = int(remaining)
+        if type(remaining) is not int or not 0 <= remaining <= MAX_MS:
+            raise CountdownError("remaining_ms is invalid")
     return Countdown(ident, name, owner, data["fixed"], ends_at, remaining)
 
 
@@ -127,7 +136,7 @@ def start(name: str, duration_ms: int, *, owner: str = "", fixed: bool = False,
 def load(ident: str, *, folder: Path | None = None) -> Countdown:
     path = _path(folder or directory(), ident)
     try:
-        with path.open("rb") as stream:
+        with _retry(READ_PATIENCE, lambda: path.open("rb")) as stream:
             found = decode(stream.read(MAX_FILE_BYTES + 1))
     except FileNotFoundError:
         raise CountdownError(f"no countdown {ident!r}") from None
@@ -151,6 +160,8 @@ def pause(ident: str, *, folder: Path | None = None, now: datetime | None = None
     current = _changeable(ident, folder)
     if current.state(now) != "running":
         raise CountdownError(f"countdown {ident!r} is {current.state(now)}")
+    if current.left_ms(now) > MAX_MS:  # Only another program can have written it.
+        raise CountdownError(f"countdown {ident!r} ends in more than 366 days and cannot be paused")
     changed = replace(current, ends_at=None, remaining_ms=current.left_ms(now))
     _write(folder, changed)
     return changed
@@ -174,7 +185,7 @@ def stop(ident: str, *, folder: Path | None = None, force: bool = False) -> None
         load(ident, folder=folder)
     else:
         _changeable(ident, folder)
-    _retry(lambda: _path(folder, ident).unlink(missing_ok=True))
+    _retry(WRITE_PATIENCE, lambda: _path(folder, ident).unlink(missing_ok=True))
 
 
 @contextlib.contextmanager
@@ -256,24 +267,29 @@ def _changeable(ident: str, folder: Path) -> Countdown:
     return current
 
 
-def _retry(change: Callable[[], None]) -> None:
-    """Windows refuses to replace or delete a file while another program reads it."""
-    for wait in (0.02, 0.05, 0.1, 0.2):
+def _retry(patience: float, change: Callable[[], T]) -> T:
+    """Windows refuses for a moment to open, replace or delete a file another program is using."""
+    give_up = time.monotonic() + patience
+    while True:
         try:
             return change()
         except PermissionError:
-            time.sleep(wait)
-    change()
+            if time.monotonic() > give_up:
+                raise
+            # Short random pauses find a gap between readers; fixed ones can keep meeting the same reader.
+            time.sleep(random.uniform(0.002, 0.022))
 
 
 def _write(folder: Path, item: Countdown) -> None:
     """Replace the file in one step, so a reader never sees half of it."""
     folder.mkdir(parents=True, exist_ok=True, mode=0o700)
-    handle, temporary = tempfile.mkstemp(dir=folder, prefix=".", suffix=".tmp")
+    # Not tempfile.mkstemp: on Windows before Python 3.13 it retries practically forever in a read-only folder.
+    temporary = folder / f".{secrets.token_hex(8)}.tmp"
+    handle = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     try:
         with os.fdopen(handle, "w", encoding="utf-8", newline="\n") as stream:
             json.dump({"schema": SCHEMA, **asdict(item)}, stream, ensure_ascii=False)
-        _retry(lambda: os.replace(temporary, _path(folder, item.id)))
+        _retry(WRITE_PATIENCE, lambda: os.replace(temporary, _path(folder, item.id)))
     except BaseException:
         with contextlib.suppress(OSError):
             os.unlink(temporary)
